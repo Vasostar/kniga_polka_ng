@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новогодняя книжная полка</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ===== ФОН СТРАНИЦЫ — КОРИЧНЕВЫЙ ===== */
+body {
+  font-family: "Segoe Script", "Gabriola", "Monotype Corsiva", cursive;
+  background: #3b2416;
+  color: #f5e6c8;
+  line-height: 1.6;
+}
+
+/* ===== ФИКСИРОВАННОЕ МЕНЮ ===== */
+.navbar {
+  position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(43, 26, 16, 0.96);
+  border-bottom: 2px solid #c9a227;
+  padding: 0 24px;
+  backdrop-filter: blur(6px);
+}
+.navbar .logo { font-size: 22px; font-weight: bold; color: #c9a227; letter-spacing: 1px; }
+.nav-links { display: flex; gap: 6px; }
+.nav-links a {
+  color: #f5e6c8; text-decoration: none;
+  padding: 16px 18px; font-size: 16px;
+  transition: background .25s, color .25s;
+}
+.nav-links a:hover { background: #c9a227; color: #2b1a10; }
+
+/* ===== ОСНОВНАЯ СЕТКА (GRID) ===== */
+.page {
+  display: grid;
+  grid-template-areas: "hero" "shelf" "about" "footer";
+  grid-template-columns: 100%;
+  grid-template-rows: auto auto auto auto;
+  min-height: 100vh;
+  padding-top: 60px;
+}
+
+/* ===== HERO ===== */
+.hero {
+  grid-area: hero;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  text-align: center;
+  min-height: 60vh;
+  padding: 40px 20px;
+  background: radial-gradient(circle at 50% 20%, #5a3a22, #2b1a10 70%);
+}
+.hero h1 {
+  font-size: clamp(2rem, 6vw, 4rem);
+  color: #c9a227;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  text-shadow: 0 0 20px rgba(201,162,39,0.55);
+}
+.hero p { max-width: 640px; margin-top: 16px; font-size: 1.1rem; color: #e8d5b5; }
+.snowline { margin-top: 22px; font-size: 26px; letter-spacing: 12px; color: #c9a227; }
+
+/* ===== ПОЛКИ ===== */
+.shelf {
+  grid-area: shelf;
+  padding: 60px 24px;
+  background: #2b1a10;
+  scroll-margin-top: 70px;
+}
+.shelf h2 { text-align: center; color: #c9a227; font-size: 2rem; margin-bottom: 12px; letter-spacing: 2px; }
+.shelf .subtitle { text-align: center; color: #b89b7a; margin-bottom: 40px; }
+
+/* --- Одна полка --- */
+.shelf-unit {
+  max-width: 1200px;
+  margin: 0 auto 70px;
+  position: relative;
+}
+
+/* ===== ГИРЛЯНДА (SVG-провод + лампочки на дуге) ===== */
+.garland {
+  position: relative;
+  height: 90px;
+  margin-bottom: -10px;
+}
+
+.garland .wire {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 90px;
+  display: block;
+}
+
+.garland .bulb {
+  position: absolute;
+  width: 18px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffe066;
+  box-shadow:
+    0 0 8px #ffe066,
+    0 0 18px #ffd700,
+    0 0 34px #ffb700;
+  animation: glow 1.6s ease-in-out infinite;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+/* чёрный цоколь сверху лампочки */
+.garland .bulb::before {
+  content: "";
+  position: absolute;
+  top: -9px; left: 50%;
+  transform: translateX(-50%);
+  width: 9px; height: 10px;
+  background: #111;
+  border-radius: 2px 2px 0 0;
+}
+
+/* координаты лампочек по дуге (первый child — svg, поэтому 2..10) */
+.garland .bulb:nth-child(2)  { left: 5%;  top: 8px;  animation-delay: 0s; }
+.garland .bulb:nth-child(3)  { left: 17%; top: 22px; animation-delay: .2s; }
+.garland .bulb:nth-child(4)  { left: 29%; top: 32px; animation-delay: .4s; }
+.garland .bulb:nth-child(5)  { left: 41%; top: 38px; animation-delay: .6s; }
+.garland .bulb:nth-child(6)  { left: 50%; top: 40px; animation-delay: .8s; }
+.garland .bulb:nth-child(7)  { left: 59%; top: 38px; animation-delay: 1s; }
+.garland .bulb:nth-child(8)  { left: 71%; top: 32px; animation-delay: 1.2s; }
+.garland .bulb:nth-child(9)  { left: 83%; top: 22px; animation-delay: 1.4s; }
+.garland .bulb:nth-child(10) { left: 95%; top: 8px;  animation-delay: 1.6s; }
+
+@keyframes glow {
+  0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+  50%      { opacity: .55; transform: translateX(-50%) scale(.9); }
+}
+
+/* --- Ряд книг и украшений (Flexbox) --- */
+.books-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 0 30px 8px;
+}
+
+/* ===== КНИГА — БОЛЬШАЯ, ТЁМНАЯ, ЗОЛОТАЯ ===== */
+.book {
+  position: relative;
+  width: 90px;
+  height: 340px;
+  border-radius: 5px 5px 3px 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform .25s ease, box-shadow .25s ease;
+  box-shadow:
+    inset -10px 0 14px rgba(0,0,0,0.6),
+    inset  10px 0 14px rgba(255,255,255,0.06),
+    0 8px 16px rgba(0,0,0,0.55);
+}
+
+.book:hover {
+  transform: translateY(-14px) rotate(-1.5deg);
+  box-shadow:
+    inset -10px 0 14px rgba(0,0,0,0.6),
+    inset  10px 0 14px rgba(255,255,255,0.08),
+    0 18px 30px rgba(0,0,0,0.7);
+}
+
+/* золотая надпись */
+.book span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 15px;
+  letter-spacing: 1px;
+  font-weight: bold;
+  color: #e6c15a;
+  text-shadow:
+    0 0 8px rgba(230,193,90,0.6),
+    0 1px 2px rgba(0,0,0,0.9);
+  white-space: nowrap;
+  padding: 8px 0;
+}
+
+/* золотые полоски на корешке */
+.book::before,
+.book::after {
+  content: "";
+  position: absolute;
+  left: 10px; right: 10px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #c9a227, transparent);
+  opacity: 0.9;
+}
+.book::before { top: 14px; }
+.book::after  { bottom: 14px; }
+
+/* ТЁМНЫЕ цвета корешков */
+.book.c1 { background: linear-gradient(90deg,#1a0d0d,#3d1414,#1a0d0d); }
+.book.c2 { background: linear-gradient(90deg,#0d1f18,#1e4d38,#0d1f18); }
+.book.c3 { background: linear-gradient(90deg,#101a2e,#243b5e,#101a2e); }
+.book.c4 { background: linear-gradient(90deg,#1e1029,#3d2159,#1e1029); }
+.book.c5 { background: linear-gradient(90deg,#241a08,#4d3a12,#241a08); }
+.book.c6 { background: linear-gradient(90deg,#0e1a1a,#214545,#0e1a1a); }
+.book.c7 { background: linear-gradient(90deg,#1c1c1c,#3a3a3a,#1c1c1c); }
+.book.c8 { background: linear-gradient(90deg,#26100e,#5a2622,#26100e); }
+
+/* ===== ПОЛКА — деревянная доска ===== */
+.shelf-board {
+  height: 22px;
+  margin: 0 auto;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #8b5a2b 0%, #6b421e 50%, #4a2c12 100%);
+  box-shadow:
+    0 12px 24px rgba(0,0,0,0.65),
+    inset 0 2px 0 rgba(255,255,255,0.18),
+    inset 0 -3px 6px rgba(0,0,0,0.5);
+  position: relative;
+}
+
+/* отблеск гирлянды на полке */
+.shelf-board::before {
+  content: "";
+  position: absolute;
+  left: 10%; right: 10%;
+  top: -10px;
+  height: 20px;
+  background: radial-gradient(ellipse at center, rgba(255,215,0,0.4), transparent 70%);
+  pointer-events: none;
+}
+
+/* ===== УКРАШЕНИЯ — БОЛЬШИЕ ===== */
+.decor {
+  width: 96px;
+  height: 96px;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,0.65));
+  animation: twinkle 2.6s ease-in-out infinite;
+  align-self: flex-end;
+}
+.decor.ball  { background-image: url("images/ball.png"); }
+.decor.bell  { background-image: url("images/bell.png"); }
+.decor.gift  { background-image: url("images/gift.png"); }
+.decor.snow  { background-image: url("images/snow.png"); }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: .7; transform: scale(1.08); }
+}
+
+/* ===== О ПРАЗДНИКЕ ===== */
+.about { grid-area: about; padding: 60px 24px; background: #3b2416; scroll-margin-top: 70px; }
+.about h2 { text-align: center; color: #c9a227; font-size: 2rem; margin-bottom: 36px; }
+.cards { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; max-width: 1100px; margin: 0 auto; }
+.card {
+  flex: 1 1 280px; max-width: 340px;
+  background: #2b1a10;
+  border: 1px solid #c9a227;
+  border-radius: 10px; padding: 26px; text-align: center;
+  transition: transform .25s, box-shadow .25s;
+}
+.card:hover { transform: translateY(-6px); box-shadow: 0 12px 26px rgba(201,162,39,.3); }
+.card .icon { font-size: 42px; display: block; margin-bottom: 12px; }
+.card h3 { color: #c9a227; margin-bottom: 10px; }
+.card p { color: #d9c4a3; font-size: .95rem; }
+
+/* ===== ФУТЕР ===== */
+.footer {
+  grid-area: footer;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 14px; padding: 40px 20px;
+  background: #241509;
+  border-top: 2px solid #c9a227;
+  scroll-margin-top: 70px;
+}
+.footer h2 { color: #c9a227; font-size: 1.6rem; }
+.footer p { color: #a08668; font-size: .9rem; }
+.footer .snow { font-size: 22px; letter-spacing: 10px; color: #c9a227; }
+
+/* ===== АДАПТИВ ===== */
+@media screen and (max-width: 768px) {
+  .navbar { flex-direction: column; padding: 8px 12px; }
+  .nav-links { flex-wrap: wrap; justify-content: center; }
+  .nav-links a { padding: 10px 12px; font-size: 14px; }
+  .page { padding-top: 110px; }
+  .books-row { gap: 8px; padding: 0 10px 4px; }
+  .book { width: 56px; height: 220px; }
+  .book span { font-size: 11px; }
+  .decor { width: 60px; height: 60px; }
+  .garland { height: 60px; }
+  .garland .wire { height: 60px; }
+  .garland .bulb { width: 13px; height: 19px; }
+  .garland .bulb:nth-child(2)  { left: 5%;  top: 5px; }
+  .garland .bulb:nth-child(3)  { left: 17%; top: 14px; }
+  .garland .bulb:nth-child(4)  { left: 29%; top: 21px; }
+  .garland .bulb:nth-child(5)  { left: 41%; top: 25px; }
+  .garland .bulb:nth-child(6)  { left: 50%; top: 26px; }
+  .garland .bulb:nth-child(7)  { left: 59%; top: 25px; }
+  .garland .bulb:nth-child(8)  { left: 71%; top: 21px; }
+  .garland .bulb:nth-child(9)  { left: 83%; top: 14px; }
+  .garland .bulb:nth-child(10) { left: 95%; top: 5px; }
+  .shelf-board { height: 16px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">🎄 BOOKS &amp; SNOW</div>
+  <div class="nav-links">
+    <a href="#hero">Главная</a>
+    <a href="#shelf">Полки</a>
+    <a href="#about">О празднике</a>
+    <a href="#footer">Контакты</a>
+  </div>
+</nav>
+
+<div class="page">
+
+  <header class="hero" id="hero">
+    <h1>Новогодняя книжная полка</h1>
+    <p>Уютные истории, которые согревают в зимние вечера.
+       Выбирайте книгу, заваривайте чай и приготовьтесь к волшебству.</p>
+    <div class="snowline">❄ ❅ ❆ ❄ ❅ ❆ ❄</div>
+  </header>
+
+  <section class="shelf" id="shelf">
+    <h2>Наши полки</h2>
+    <p class="subtitle">Классика, сказки и зимние приключения — всё на одной полке</p>
+
+    <!-- ===== ПОЛКА 1: шар слева, колокольчик справа ===== -->
+    <div class="shelf-unit">
+      <div class="garland">
+        <svg class="wire" viewBox="0 0 1000 90" preserveAspectRatio="none">
+          <path d="M0,10 Q500,80 1000,10" stroke="#111" stroke-width="3" fill="none"/>
+        </svg>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+      </div>
+      <div class="books-row">
+        <div class="decor ball"></div>
+        <div class="book c1"><span>Рождественская история</span></div>
+        <div class="book c2"><span>Щелкунчик</span></div>
+        <div class="book c3"><span>Ночь перед Рождеством</span></div>
+        <div class="book c4"><span>Снежная королева</span></div>
+        <div class="book c5"><span>Дары волхвов</span></div>
+        <div class="book c6"><span>Зимние сказки</span></div>
+        <div class="decor bell"></div>
+      </div>
+      <div class="shelf-board"></div>
+    </div>
+
+    <!-- ===== ПОЛКА 2: снежинка слева, подарок справа ===== -->
+    <div class="shelf-unit">
+      <div class="garland">
+        <svg class="wire" viewBox="0 0 1000 90" preserveAspectRatio="none">
+          <path d="M0,10 Q500,80 1000,10" stroke="#111" stroke-width="3" fill="none"/>
+        </svg>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+      </div>
+      <div class="books-row">
+        <div class="decor snow"></div>
+        <div class="book c7"><span>Полярный экспресс</span></div>
+        <div class="book c8"><span>Хроники Нарнии</span></div>
+        <div class="book c3"><span>Гарри Поттер</span></div>
+        <div class="book c1"><span>12 месяцев</span></div>
+        <div class="book c5"><span>Мороз Иванович</span></div>
+        <div class="book c2"><span>Серебряные коньки</span></div>
+        <div class="decor gift"></div>
+      </div>
+      <div class="shelf-board"></div>
+    </div>
+
+  </section>
+
+  <section class="about" id="about">
+    <h2>Почему книги?</h2>
+    <div class="cards">
+      <div class="card"><span class="icon">❄</span><h3>Уютные вечера</h3>
+        <p>Тёплый плед, гирлянды и хорошая книга — идеальный рецепт зимнего вечера.</p></div>
+      <div class="card"><span class="icon">❄</span><h3>Волшебство</h3>
+        <p>Зимние истории дарят ощущение чуда и возвращают в детство.</p></div>
+      <div class="card"><span class="icon">❄</span><h3>Идеальный подарок</h3>
+        <p>Книга — лучший новогодний подарок для друзей и близких.</p></div>
+    </div>
+  </section>
+
+  <footer class="footer" id="footer">
+    <div class="snow">❄ ❅ ❆ ❄ ❅ ❆</div>
+    <h2>С наступающим Новым годом!</h2>
+    <p>© 2026 BOOKS &amp; SNOW — новогодняя книжная полка</p>
+  </footer>
+
+</div>
+</body>
+</html>
